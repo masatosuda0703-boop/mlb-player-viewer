@@ -1297,14 +1297,30 @@ with st.sidebar:
     min_pitches = 10  # 球種別集計の最低ピッチ数 (UI から非表示)
     search_btn  = st.button("検索する", type="primary", use_container_width=True)
 
-    if st.session_state.get("ss_player_name"):
+    # 「表示中の選手」カードの表示値。
+    # ss_player_name 等はサイドバー描画より後のメイン処理で更新されるため、
+    # 検索ボタンを押した直後の再実行では1回分古い選手が残ってしまう。
+    # その場合は、いま選択されている選手の情報を優先して表示する。
+    _pn    = st.session_state.get("ss_player_name")
+    _pid   = st.session_state.get("ss_player_id", "")
+    _psea  = st.session_state.get("ss_season", "")
+    _ptype = st.session_state.get("ss_player_type", "")
+    if search_btn and selected_label != PLACEHOLDER_LABEL:
+        _sel = _label_to_opt.get(selected_label)
+        if _sel:
+            _sel_pid, _sel_fn = _sel
+            _sp = _sel_fn.strip().split(" ", 1)
+            _sf = _sp[0] if _sp else ""
+            _sl = _sp[1] if len(_sp) > 1 else _sf
+            _pn    = f"{_sf.title()} {_sl.title()}"
+            _pid   = _sel_pid
+            _psea  = season
+            _ptype = player_type
+
+    if _pn:
         st.divider()
         st.button("🏠 TOPページへ戻る", on_click=_reset_to_top,
                   use_container_width=True, key="reset_top_side")
-        _pn   = st.session_state["ss_player_name"]
-        _pid  = st.session_state.get("ss_player_id", "")
-        _psea = st.session_state.get("ss_season", "")
-        _ptype = st.session_state.get("ss_player_type", "")
         st.markdown(
             f'<div class="player-card">'
             f'<b>📋 表示中の選手</b><br><br>'
@@ -1350,6 +1366,11 @@ def _trigger_curated_pick(p: dict, season_val: int):
     }])
     st.session_state["ss_base_key"]     = f"{p['type']}|{p['last']}|{p['first']}|{season_val}|curated"
     st.session_state["ss_player_type"]  = p["type"]
+    # サイドバーの「表示中の選手」カード用 (コールバックは再実行前に走るため、
+    # ここで入れておくとカードが新しい選手で表示される)
+    st.session_state["ss_player_name"]  = f"{p['first'].title()} {p['last'].title()}"
+    st.session_state["ss_player_id"]    = p["id"]
+    st.session_state["ss_season"]       = season_val
     st.session_state["ss_raw_df"]       = None
     st.session_state["ss_full_key"]     = ""
     st.session_state["ss_chosen_label"] = None
@@ -2577,9 +2598,13 @@ else:
                                   showarrow=False, font=dict(color="#E63946", size=10))
 
             dark_layout(fig_bb, "打球分布 (Launch Angle × Exit Velocity)", height=520)
+            # 目盛りの間隔・表記を固定する (自動計算に任せると環境によって
+            # 30.00005 のような細かい目盛りになることがあるため)
             fig_bb.update_layout(
-                xaxis=dict(title="Launch Angle (°)", range=[-40, 80], gridcolor=GC),
-                yaxis=dict(title="Exit Velocity (mph)", range=[30, 120], gridcolor=GC),
+                xaxis=dict(title="Launch Angle (°)", range=[-40, 80], gridcolor=GC,
+                           tickmode="linear", tick0=-40, dtick=20, tickformat=".0f"),
+                yaxis=dict(title="Exit Velocity (mph)", range=[30, 120], gridcolor=GC,
+                           tickmode="linear", tick0=30, dtick=10, tickformat=".0f"),
             )
             st.plotly_chart(fig_bb, use_container_width=True)
 
@@ -2866,7 +2891,11 @@ else:
                     hovertemplate="%{x|%Y-%m-%d}<br>Avg EV: %{y:.1f} mph<extra></extra>",
                 ))
                 dark_layout(fig_ev, "試合別 平均 Exit Velocity", height=320)
-                fig_ev.update_layout(xaxis_title="試合日", yaxis_title="Avg EV (mph)")
+                fig_ev.update_layout(
+                    xaxis_title="試合日", yaxis_title="Avg EV (mph)",
+                    yaxis=dict(gridcolor=GC, tickfont=dict(color=TC),
+                               tickmode="linear", dtick=5, tickformat=".0f"),
+                )
                 st.plotly_chart(fig_ev, use_container_width=True)
 
 # ============================================================
