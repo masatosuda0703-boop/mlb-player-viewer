@@ -992,12 +992,14 @@ def render_footer():
     """ページ下部の共通フッター。3カラム(概要 / リンク / データ) + コピーライト。"""
     links_block = ""
     if NOTE_USER:
-        links_block = f"""
-            <a href="https://note.com/{NOTE_USER}" target="_blank" rel="noopener">📝 note（分析記事）</a>
-            <a href="{MEMBERSHIP_URL}" target="_blank" rel="noopener">💳 メンバーシップ</a>
-            <a href="{X_URL}" target="_blank" rel="noopener">𝕏 X（@mlb_analysis_26）</a>
-            <a href="{GITHUB_URL}" target="_blank" rel="noopener">⚙️ ソース (GitHub)</a>
-        """
+        # 注意: 差し込み文字列の先頭改行や深いインデントは、Markdown の
+        # HTMLブロックを途切れさせコードブロック化させるため、行頭は揃える
+        links_block = "\n".join([
+            f'<a href="https://note.com/{NOTE_USER}" target="_blank" rel="noopener">📝 note（分析記事）</a>',
+            f'<a href="{MEMBERSHIP_URL}" target="_blank" rel="noopener">💳 メンバーシップ</a>',
+            f'<a href="{X_URL}" target="_blank" rel="noopener">𝕏 X（@mlb_analysis_26）</a>',
+            f'<a href="{GITHUB_URL}" target="_blank" rel="noopener">⚙️ ソース (GitHub)</a>',
+        ])
     html = f"""
 <div class="mlb-footer">
     <div class="foot-grid">
