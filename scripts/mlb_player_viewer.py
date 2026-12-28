@@ -30,6 +30,7 @@ st.set_page_config(
 
 st.markdown("""
 <style>
+@import url('https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700,900&display=swap');
 /* ===== CSS 変数 (ダークテーマ) ===== */
 :root {
     --bg-primary: #0d1117;
@@ -43,6 +44,13 @@ st.markdown("""
     --text-muted: #6e7681;
     --accent: #58a6ff;
     --accent-hover: #79b8ff;
+    --gold: #e3b341;
+    --gold-hover: #f0c75e;
+    --gold-ink: #0d1117;
+    --font-display: 'Clash Display', 'Satoshi', -apple-system, BlinkMacSystemFont,
+        'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    --font-body: 'Satoshi', -apple-system, BlinkMacSystemFont,
+        'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
     --pitcher-color: #E63946;
     --batter-color: #2A9D8F;
     --radius-sm: 6px;
@@ -51,8 +59,28 @@ st.markdown("""
 }
 
 /* ===== グローバル微調整 ===== */
-[data-testid="stMetricValue"] { font-size: 1.35rem; font-weight: 700; }
+.stApp { font-family: var(--font-body); }
+h1, h2, h3, h4,
+.section-header h3,
+.profile-card h3,
+.hero-strip .leader-name {
+    font-family: var(--font-display);
+}
+[data-testid="stMetricValue"] {
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+}
 [data-testid="stMetricLabel"] { font-size: 0.78rem; color: var(--text-secondary); }
+.hero-strip .leader-stat,
+.curated-stat,
+.profile-card .meta b {
+    font-variant-numeric: tabular-nums;
+}
+table, [data-testid="stTable"] {
+    font-variant-numeric: tabular-nums;
+}
 
 .stTabs [data-baseweb="tab-list"] { gap: 4px; }
 .stTabs [data-baseweb="tab"] {
@@ -72,6 +100,11 @@ st.markdown("""
 }
 
 div[data-testid="stSidebarContent"] .stButton button { width: 100%; }
+
+.stButton button, .stDownloadButton button {
+    transition: border-color .2s ease, color .2s ease,
+        background-color .2s ease, transform .2s ease;
+}
 
 /* ===== セクション見出し ===== */
 .section-header {
@@ -121,19 +154,31 @@ div[data-testid="stSidebarContent"] .stButton button { width: 100%; }
     display: flex;
     align-items: center;
     gap: 22px;
+    transition: border-color .2s ease, box-shadow .2s ease;
 }
-.profile-card .avatar {
+.profile-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 4px 18px rgba(227, 179, 65, 0.08);
+}
+.profile-card .monogram {
     flex: 0 0 auto;
     width: 120px;
     height: 120px;
     border-radius: 50%;
-    border: 3px solid var(--border);
+    border: 3px solid var(--gold);
     background: var(--bg-primary);
-    object-fit: cover;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 2.1rem;
+    letter-spacing: 0.04em;
 }
 .profile-card .info { flex: 1 1 auto; min-width: 0; }
 .profile-card h3 { margin: 0 0 4px 0; color: var(--text-primary); font-size: 1.3rem; }
-.profile-card .team { color: var(--accent); font-size: 0.95rem; font-weight: 600; }
+.profile-card .team { color: var(--gold); font-size: 0.95rem; font-weight: 600; }
 .profile-card .meta { color: var(--text-secondary); font-size: 0.85rem; margin-top: 8px; line-height: 1.6; }
 .profile-card .meta b { color: #c9d1d9; }
 
@@ -159,7 +204,8 @@ div[data-testid="stSidebarContent"] .stButton button { width: 100%; }
     margin: 0;
 }
 .hero-strip .leader-stat {
-    color: var(--accent);
+    color: var(--gold);
+    font-family: var(--font-display);
     font-weight: 700;
     font-size: 1.6rem;
     margin: 2px 0 0 0;
@@ -190,6 +236,12 @@ div[data-testid="stSidebarContent"] .stButton button { width: 100%; }
     border-radius: var(--radius-md);
     padding: 14px 18px 10px 18px;
     margin: 10px 0 18px 0;
+    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.stat-row:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(227, 179, 65, 0.07);
 }
 
 /* ===== フッター ===== */
@@ -200,49 +252,70 @@ div[data-testid="stSidebarContent"] .stButton button { width: 100%; }
     color: var(--text-secondary);
     font-size: 0.82rem;
 }
-.mlb-footer a { color: var(--accent); text-decoration: none; }
-.mlb-footer a:hover { text-decoration: underline; }
-.mlb-footer .foot-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 22px;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 10px;
+.mlb-footer a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color .2s ease;
 }
-.mlb-footer .note-cta, .mlb-footer .support-link {
-    display: inline-block;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 7px 16px;
-    color: var(--text-primary) !important;
-    font-weight: 600;
-    font-size: 0.85rem;
-    transition: background .15s, border-color .15s;
+.mlb-footer a:hover { color: var(--text-primary); text-decoration: underline; }
+.mlb-footer .foot-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1.3fr;
+    gap: 18px 28px;
+    margin-bottom: 14px;
 }
-.mlb-footer .note-cta:hover, .mlb-footer .support-link:hover {
-    background: #2d333b;
-    border-color: var(--accent);
-    text-decoration: none !important;
+.mlb-footer .foot-col h4 {
+    margin: 0 0 8px 0;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
 }
-.mlb-footer .copyright { text-align: center; color: var(--text-muted); font-size: 0.75rem; margin-top: 8px; }
+.mlb-footer .foot-col p {
+    margin: 0;
+    line-height: 1.9;
+}
+.mlb-footer .foot-col a { display: block; line-height: 1.9; }
+.mlb-footer .foot-col .src-links a { display: inline; }
+.mlb-footer .copyright {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
 
 /* ===== note CTA カード ===== */
 .note-cta-card {
     margin: 28px auto 14px auto;
     max-width: 540px;
-    background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-card-hover) 100%);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, #1c2128 0%, var(--bg-card) 100%);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius-lg);
     padding: 22px 26px;
     text-align: center;
+    transition: box-shadow .2s ease, transform .2s ease;
+}
+.note-cta-card:hover {
+    box-shadow: 0 6px 22px rgba(227, 179, 65, 0.10);
 }
 .note-cta-card .cta-title {
     font-size: 1.05rem;
     font-weight: 700;
     color: var(--text-primary);
     margin-bottom: 8px;
+}
+.note-cta-card .cta-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--gold-ink);
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 1px 8px;
+    border-radius: 4px;
+    margin-left: 8px;
+    vertical-align: middle;
 }
 .note-cta-card .cta-desc {
     font-size: 0.85rem;
@@ -252,16 +325,26 @@ div[data-testid="stSidebarContent"] .stButton button { width: 100%; }
 }
 .note-cta-card .cta-btn {
     display: inline-block;
-    background: var(--accent);
-    color: var(--bg-primary) !important;
-    font-weight: 700;
-    font-size: 0.9rem;
-    padding: 9px 24px;
+    background: var(--gold);
+    color: var(--gold-ink) !important;
+    font-weight: 900;
+    font-size: 0.92rem;
+    padding: 11px 26px;
     border-radius: var(--radius-sm);
     text-decoration: none !important;
-    transition: background .15s, transform .1s;
+    transition: background .2s ease, transform .2s ease;
 }
-.note-cta-card .cta-btn:hover { background: var(--accent-hover); transform: scale(1.02); }
+.note-cta-card .cta-btn:hover { background: var(--gold-hover); transform: scale(1.03); }
+.note-cta-card .cta-sub {
+    margin-top: 12px;
+    font-size: 0.8rem;
+}
+.note-cta-card .cta-sub a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: color .2s ease;
+}
+.note-cta-card .cta-sub a:hover { color: var(--accent-hover); text-decoration: underline; }
 
 /* ===== モバイル対応 ===== */
 @media (max-width: 768px) {
@@ -271,21 +354,15 @@ div[data-testid="stSidebarContent"] .stButton button { width: 100%; }
         padding: 16px;
         gap: 12px;
     }
-    .profile-card .avatar { width: 90px; height: 90px; }
+    .profile-card .monogram { width: 90px; height: 90px; font-size: 1.6rem; }
     .profile-card h3 { font-size: 1.15rem; }
 
     .hero-strip { padding: 14px 16px; }
     .hero-strip .leader-stat { font-size: 1.3rem; }
 
-    .mlb-footer .foot-row {
-        flex-direction: column;
-        gap: 10px;
-        text-align: center;
-    }
-    .mlb-footer .note-cta, .mlb-footer .support-link {
-        width: 100%;
-        text-align: center;
-        box-sizing: border-box;
+    .mlb-footer .foot-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
     }
 
     .note-cta-card { padding: 16px 18px; margin: 20px auto 10px auto; }
@@ -297,7 +374,7 @@ div[data-testid="stSidebarContent"] .stButton button { width: 100%; }
 }
 
 @media (max-width: 480px) {
-    .profile-card .avatar { width: 72px; height: 72px; }
+    .profile-card .monogram { width: 72px; height: 72px; font-size: 1.3rem; }
     .profile-card { padding: 14px 12px; }
     .hero-strip .leader-stat { font-size: 1.1rem; }
     .hero-strip .leader-name { font-size: 0.92rem; }
@@ -783,21 +860,21 @@ def fetch_player_profile(player_id: int) -> dict:
         return {}
 
 
-def player_headshot_url(player_id: int) -> str:
-    return (
-        "https://img.mlbstatic.com/mlb-photos/image/upload/"
-        "d_people:generic:headshot:67:current.png/w_240,q_auto:best/"
-        f"v1/people/{player_id}/headshot/67/current"
-    )
+def _initials(name: str) -> str:
+    """選手名からモノグラム表示用のイニシャルを作る (写真の代替表示)。"""
+    parts = [w for w in str(name).replace("　", " ").split() if w]
+    if not parts:
+        return "—"
+    if len(parts) == 1:
+        return parts[0][:2].upper() if parts[0].isascii() else parts[0][:1]
+    return (parts[0][0] + parts[-1][0]).upper()
 
 
 def render_profile_card(profile: dict, player_name: str, player_id: int):
-    img_url = player_headshot_url(player_id)
     if not profile:
         st.markdown(
             f'<div class="profile-card">'
-            f'<img class="avatar" src="{img_url}" alt="headshot" '
-            f'onerror="this.style.display=\'none\'"/>'
+            f'<div class="monogram">{_initials(player_name)}</div>'
             f'<div class="info"><h3>🏟️ {player_name}</h3>'
             f'<div class="meta">MLBAM ID: <b>{player_id}</b></div></div>'
             f'</div>',
@@ -826,8 +903,7 @@ def render_profile_card(profile: dict, player_name: str, player_id: int):
     st.markdown(
         f'''
         <div class="profile-card">
-            <img class="avatar" src="{img_url}" alt="headshot"
-                 onerror="this.style.display='none'"/>
+            <div class="monogram">{_initials(name)}</div>
             <div class="info">
                 <h3>🏟️ {jersey_s}{name} <span style="color:#8b949e;font-size:0.8em;">({pos_short})</span></h3>
                 <div class="team">{team}</div>
@@ -868,6 +944,9 @@ def _reset_to_top():
 # note ユーザー名(プロフィールURL末尾)。空文字にするとフッターのnoteブロックを非表示
 NOTE_USER = "mlb_analysis"      # https://note.com/mlb_analysis
 GITHUB_URL = "https://github.com/masatosuda0703-boop/mlb-player-viewer"
+X_URL = "https://x.com/mlb_analysis_26"   # X (旧Twitter) 公式アカウント
+# note メンバーシップページ (NOTE_USER から組み立て。空文字時は各表示側で非表示)
+MEMBERSHIP_URL = f"https://note.com/{NOTE_USER}/membership" if NOTE_USER else ""
 AMAZON_TAG = "mlbanalysis-22"   # Amazon アソシエイト トラッキングID
 AMAZON_MLB_URL = f"https://www.amazon.co.jp/s?k=MLB+%E3%82%B0%E3%83%83%E3%82%BA&tag={AMAZON_TAG}"
 
@@ -884,13 +963,14 @@ def render_hero_strip(curated_list: list):
             return ""
         name = f"{p.get('first','').title()} {p.get('last','').title()}".strip()
         val  = p.get("stat_val", "")
-        img  = player_headshot_url(p["id"])
         note = p.get("note", "")
         return (
             f'<div style="display:flex;align-items:center;gap:14px;flex:1;min-width:220px;">'
-            f'<img src="{img}" style="width:68px;height:68px;border-radius:50%;'
-            f'border:2px solid #30363d;object-fit:cover;background:#0d1117;" '
-            f'onerror="this.style.visibility=\'hidden\'"/>'
+            f'<div style="width:68px;height:68px;border-radius:50%;flex:0 0 auto;'
+            f'border:2px solid var(--gold);background:var(--bg-primary);color:var(--gold);'
+            f'display:flex;align-items:center;justify-content:center;'
+            f'font-family:var(--font-display);font-weight:700;font-size:1.25rem;">'
+            f'{_initials(name)}</div>'
             f'<div style="min-width:0;">'
             f'<div class="label">{role_label}リーダー</div>'
             f'<p class="leader-name">{name}</p>'
@@ -909,26 +989,31 @@ def render_hero_strip(curated_list: list):
 
 
 def render_footer():
-    """ページ下部の共通フッター。note誘導枠 + クレジット。"""
-    note_block = ""
-    support_block = ""
+    """ページ下部の共通フッター。3カラム(概要 / リンク / データ) + コピーライト。"""
+    links_block = ""
     if NOTE_USER:
-        note_block = (
-            f'<a class="note-cta" href="https://note.com/{NOTE_USER}" target="_blank" '
-            f'rel="noopener">📝 note で詳しい解説を読む</a>'
-        )
-        support_block = (
-            f'<a class="support-link" href="https://note.com/{NOTE_USER}" target="_blank" '
-            f'rel="noopener">☕ サイトを応援する</a>'
-        )
+        links_block = f"""
+            <a href="https://note.com/{NOTE_USER}" target="_blank" rel="noopener">📝 note（分析記事）</a>
+            <a href="{MEMBERSHIP_URL}" target="_blank" rel="noopener">💳 メンバーシップ</a>
+            <a href="{X_URL}" target="_blank" rel="noopener">𝕏 X（@mlb_analysis_26）</a>
+            <a href="{GITHUB_URL}" target="_blank" rel="noopener">⚙️ ソース (GitHub)</a>
+        """
     html = f"""
 <div class="mlb-footer">
-    <div class="foot-row">
-        {note_block}
-        {support_block}
-        <a class="support-link" href="{AMAZON_MLB_URL}" target="_blank" rel="noopener">⚾ MLB グッズを探す</a>
-        <span>データ: <a href="https://baseballsavant.mlb.com/" target="_blank" rel="noopener">Baseball Savant</a> / <a href="https://statsapi.mlb.com/" target="_blank" rel="noopener">MLB Stats API</a> / <a href="https://www.fangraphs.com/" target="_blank" rel="noopener">FanGraphs</a></span>
-        <span><a href="{GITHUB_URL}" target="_blank" rel="noopener">⚙️ ソース (GitHub)</a></span>
+    <div class="foot-grid">
+        <div class="foot-col">
+            <h4>このサイトについて</h4>
+            <p>MLB Player Viewer は、Statcastデータで選手の「数字の裏側」を見るためのツールです。運営は MLB ANALYSIS。</p>
+        </div>
+        <div class="foot-col">
+            <h4>リンク</h4>
+            {links_block}
+        </div>
+        <div class="foot-col">
+            <h4>データについて</h4>
+            <p class="src-links">出典：<a href="https://baseballsavant.mlb.com/" target="_blank" rel="noopener">Baseball Savant</a> ／ <a href="https://statsapi.mlb.com/" target="_blank" rel="noopener">MLB Stats API</a> ／ <a href="https://www.fangraphs.com/" target="_blank" rel="noopener">FanGraphs</a><br>
+            本サイトは非公式・学習目的のツールです。成績は各出典の公開データに基づきます。</p>
+        </div>
     </div>
     <div class="copyright">© 2026 MLB Player Viewer — 非公式・学習目的のツールです</div>
 </div>
@@ -1143,25 +1228,26 @@ def render_related_notes(player_name_en: str):
 
 
 def render_note_cta(context: str = "general"):
-    """note プロフィールへの誘導 CTA カード (中庸トーン)。
-    context: "player" → 選手ページ用メッセージ / "general" → TOPページ用
+    """メンバーシップへの誘導 CTA カード (金色ボタンで1つだけ目立たせる)。
+    context: "player" → 選手ページ用 / "general" → TOPページ用。
+    どちらもボタンのリンク先はメンバーシップページに直行する。
     """
     if not NOTE_USER:
         return
     profile_url = f"https://note.com/{NOTE_USER}"
     if context == "player":
-        title = "この選手をもっと深く知りたい方へ"
-        desc = "毎日更新の note では、Statcast データを使った詳細な分析記事を公開しています。"
+        title = "この選手の深掘りは、メンバーシップで"
     else:
-        title = "MLB データ分析を毎日お届け"
-        desc = "note では Statcast データを使った選手パフォーマンスの深掘り記事を毎日公開中。"
+        title = "MLBの深掘り分析は、メンバーシップで"
+    desc = "週7本・1本約1万字の分析が月500円で読み放題。初月無料です"
     html = f"""
 <div class="note-cta-card">
-    <div class="cta-title">{title}</div>
+    <div class="cta-title">{title}<span class="cta-badge">初月無料</span></div>
     <div class="cta-desc">{desc}</div>
-    <a class="cta-btn" href="{profile_url}" target="_blank" rel="noopener">
-        📝 note で記事を読む
+    <a class="cta-btn" href="{MEMBERSHIP_URL}" target="_blank" rel="noopener">
+        メンバーシップを見る（初月無料）
     </a>
+    <div class="cta-sub"><a href="{profile_url}" target="_blank" rel="noopener">まず無料記事から読む →</a></div>
 </div>
 """
     st.markdown(html, unsafe_allow_html=True)
@@ -1305,7 +1391,6 @@ if not search_btn and not has_cached and ss.get("ss_lookup_df") is None:
         cols = st.columns(N_COLS)
         for col, p in zip(cols, curated_list[row_start:row_start + N_COLS]):
             with col:
-                img_url = player_headshot_url(p["id"])
                 role_color = "#E63946" if p["type"].startswith("投手") else "#2A9D8F"
                 stat_name = p.get("stat_name", "") or ""
                 stat_val  = p.get("stat_val", "")
@@ -1323,10 +1408,14 @@ if not search_btn and not has_cached and ss.get("ss_lookup_df") is None:
                 st.markdown(
                     f"""
                     <div class="curated-card" style="text-align:center;margin-bottom:6px;">
-                        <img src="{img_url}" style="width:88px;height:88px;
-                             border-radius:50%;border:2px solid var(--border);
-                             object-fit:cover;background:var(--bg-primary);"
-                             onerror="this.style.visibility='hidden'"/>
+                        <div style="width:88px;height:88px;margin:0 auto;
+                             border-radius:50%;border:2px solid var(--gold);
+                             background:var(--bg-primary);color:var(--gold);
+                             display:flex;align-items:center;justify-content:center;
+                             font-family:var(--font-display);font-weight:700;
+                             font-size:1.6rem;letter-spacing:0.04em;">
+                            {_initials(f"{p['first'].title()} {p['last'].title()}")}
+                        </div>
                         <div style="color:var(--text-primary);font-weight:700;margin-top:10px;
                                     font-size:0.95rem;">
                             {p['first'].title()} {p['last'].title()}
