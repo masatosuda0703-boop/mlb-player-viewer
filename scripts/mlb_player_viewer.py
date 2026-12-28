@@ -950,6 +950,48 @@ MEMBERSHIP_URL = f"https://note.com/{NOTE_USER}/membership" if NOTE_USER else ""
 AMAZON_TAG = "mlbanalysis-22"   # Amazon アソシエイト トラッキングID
 AMAZON_MLB_URL = f"https://www.amazon.co.jp/s?k=MLB+%E3%82%B0%E3%83%83%E3%82%BA&tag={AMAZON_TAG}"
 
+# ============================================================
+# アクセス計測 (GoatCounter)
+# ============================================================
+# サイトコード: mlbplayerviewer / ダッシュボード: https://mlbplayerviewer.goatcounter.com/
+GOATCOUNTER_COUNT_URL = "https://mlbplayerviewer.goatcounter.com/count"
+
+import unicodedata
+from urllib.parse import urlencode as _urlencode
+
+
+def _gc_player_slug(name: str) -> str:
+    """選手名 (ローマ字) をパス用スラッグに変換する (例: Shohei Ohtani -> shohei-ohtani)"""
+    s = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode("ascii")
+    s = re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+    return s or "unknown"
+
+
+def track_pageview(path: str, title: str = ""):
+    """GoatCounter にページビューを送信する (1x1 画像ピクセル方式)。
+
+    公式ドキュメントの Tracking pixel 方式: /count への GET が 1x1 GIF を返し、
+    クエリパラメータ p=パス / t=タイトル で集計される。
+    Streamlit は操作のたびにスクリプト全体が再実行されるため、同一セッションでは
+    同じパスを1回だけ数えるよう session_state で制御する。
+    送信するのはパスとタイトルだけ (個人を特定する情報は送らない)。
+    """
+    if "gc_counted_paths" not in st.session_state:
+        st.session_state["gc_counted_paths"] = set()
+    counted = st.session_state["gc_counted_paths"]
+    if path in counted:
+        return
+    counted.add(path)
+    params = {"p": path}
+    if title:
+        params["t"] = title
+    img_url = f"{GOATCOUNTER_COUNT_URL}?{_urlencode(params)}"
+    st.markdown(
+        f'<img src="{img_url}" width="1" height="1" alt="" aria-hidden="true" '
+        'style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">',
+        unsafe_allow_html=True,
+    )
+
 
 def render_hero_strip(curated_list: list):
     """TOPページ冒頭に表示する「今日の見どころ」バナー。OPS/ERAリーダーを強調表示。"""
@@ -1466,6 +1508,8 @@ if not search_btn and not has_cached and ss.get("ss_lookup_df") is None:
     render_latest_notes(max_n=6)
 
     render_note_cta("general")
+    # アクセス計測: トップページの表示をセッション内で1回だけ数える
+    track_pageview("/", title="MLB Player Viewer")
     render_footer()
     st.stop()
 
@@ -1554,6 +1598,9 @@ if raw_df is None or raw_df.empty:
         "- 名前のスペルが異なる"
     )
     st.stop()
+
+# アクセス計測: 選手ページの表示をセッション内で選手ごとに1回だけ数える
+track_pageview(f"/player/{player_id}-{_gc_player_slug(player_name)}", title=player_name)
 
 # ============================================================
 # プロフィールヘッダー
