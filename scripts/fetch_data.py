@@ -86,7 +86,7 @@ def summarize_batter(df: pd.DataFrame, name: str) -> str:
         f"平均打球速度: {avg_ev:.1f} mph",
         f"最大打球速度: {max_ev:.1f} mph",
         f"平均打球角度: {avg_la:.1f} 度",
-        f"xwOBA(打球のみ): {xwoba:.3f}",
+        f"xwOBA: {xwoba:.3f}",
         f"Whiff率: {len(whiffs)/len(swings)*100:.1f}% ({len(whiffs)}/{len(swings)} swings)" if len(swings) else "Whiff率: N/A",
         "",
         "--- 本塁打一覧(打球速度・角度・飛距離) ---",
